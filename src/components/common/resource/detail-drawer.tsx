@@ -81,6 +81,8 @@ function GenericDetailDrawer({ id, onClose, route }: { id?: string | null; onClo
   const row = query.data;
   // Giáo phận / giáo hạt / giáo xứ: drawer rộng hơn để chứa ban điều hành của đơn vị.
   const isUnitKind = route.kind === "dioceses" || route.kind === "deaneries" || route.kind === "parishes";
+  const isParticipation = route.kind === "participations";
+  const drawerWidth = isParticipation ? "max-w-[960px]" : isUnitKind ? "max-w-[820px]" : "max-w-[600px]";
   const kindSections = DETAIL_SECTIONS_BY_KIND[route.kind];
   const keys = row ? detailKeys(route, row, Boolean(embedded)) : route.columns;
   const rankHistoryQuery = useQuery({
@@ -93,7 +95,7 @@ function GenericDetailDrawer({ id, onClose, route }: { id?: string | null; onClo
     <Dialog.Root open={Boolean(id)} onOpenChange={(open) => (!open ? onClose() : undefined)}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-[4px]" />
-        <Dialog.Content className={`fixed bottom-0 right-0 top-0 z-50 flex w-full ${isUnitKind ? "max-w-[820px]" : "max-w-[600px]"} flex-col border-l border-border bg-white shadow-[var(--shadow-elevated)] focus:outline-none`}>
+        <Dialog.Content className={`fixed bottom-0 right-0 top-0 z-50 flex w-full ${drawerWidth} flex-col border-l border-border bg-white shadow-[var(--shadow-elevated)] focus:outline-none`}>
           <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-3.5">
             <div>
               <Dialog.Title className="text-base font-semibold leading-6 text-foreground">{route.title}</Dialog.Title>
@@ -118,7 +120,7 @@ function GenericDetailDrawer({ id, onClose, route }: { id?: string | null; onClo
           <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50 p-4">
             {query.isLoading ? <div className="h-40 rounded-xl border border-border bg-white motion-safe:animate-pulse" /> : null}
             {query.isError ? <div className="rounded-lg border border-danger/30 bg-danger/5 p-3 text-sm text-danger">{getApiErrorMessage(query.error)}</div> : null}
-            {row && kindSections ? <SectionedDetail row={row} sections={kindSections} /> : null}
+            {row && kindSections ? <SectionedDetail row={row} sections={kindSections} twoColumns={isParticipation} /> : null}
             {row && (route.kind === "dioceses" || route.kind === "deaneries" || route.kind === "parishes") ? <UnitDetail id={String(id)} kind={route.kind} row={row} /> : null}
             {row && !isUnitKind && !kindSections ? (
               <div className="space-y-3">
@@ -154,34 +156,47 @@ function GenericDetailDrawer({ id, onClose, route }: { id?: string | null; onClo
   );
 }
 
-function SectionedDetail({ row, sections }: { row: Record<string, unknown>; sections: DetailSection[] }) {
+function SectionedDetail({ row, sections, twoColumns }: {
+  row: Record<string, unknown>;
+  sections: (DetailSection | DetailSection[])[];
+  twoColumns: boolean;
+}) {
   const embedded = Boolean(useEmbeddedResource());
   return (
-    <div className="space-y-3">
-      {sections.filter((section) => section.visible?.(row) ?? true).map((section) => (
-        <section className="rounded-xl border border-border bg-white p-4 shadow-sm" key={section.title}>
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <span aria-hidden className="h-3.5 w-1 rounded-full bg-primary" />
-            {section.title}
-          </h2>
-          <dl className="mt-2.5 grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
-            {section.fields.filter((field) => field.visible?.(row, embedded) ?? true).map(({ key, label, wide, value: getValue, render }) => {
-              const value = getValue ? getValue(row) : row[key];
-              const empty = !render && (value === null || value === undefined || value === "");
-              return (
-                <div className={wide ? "sm:col-span-2" : undefined} key={key}>
-                  <dt className="text-xs font-medium text-muted">{label}</dt>
-                  <dd className="mt-0.5 break-words text-sm leading-5 text-foreground">
-                    {render ? render(row) : empty ? <span className="text-muted">—</span> : <ResourceCell column={key} displayMode="detail" row={row} value={value} />}
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-        </section>
-      ))}
+    <div className={`grid grid-cols-1 items-start gap-3${twoColumns ? " md:grid-cols-2" : ""}`}>
+      {sections.map((item) => Array.isArray(item) ? (
+        <div className={`grid gap-3${twoColumns ? " md:col-start-2" : ""}`} key={item[0].title}>
+          {item.map(renderSection)}
+        </div>
+      ) : renderSection(item))}
     </div>
   );
+
+  function renderSection(section: DetailSection) {
+    if (section.visible && !section.visible(row)) return null;
+    return (
+      <section className="rounded-xl border border-border bg-white p-4 shadow-sm" key={section.title}>
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <span aria-hidden className="h-3.5 w-1 rounded-full bg-primary" />
+          {section.title}
+        </h2>
+        <dl className="mt-2.5 grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
+          {section.fields.filter((field) => field.visible?.(row, embedded) ?? true).map(({ key, label, wide, value: getValue, render }) => {
+            const value = getValue ? getValue(row) : row[key];
+            const empty = !render && (value === null || value === undefined || value === "");
+            return (
+              <div className={wide ? "sm:col-span-2" : undefined} key={key}>
+                <dt className="text-xs font-medium text-muted">{label}</dt>
+                <dd className="mt-0.5 break-words text-sm leading-5 text-foreground">
+                  {render ? render(row) : empty ? <span className="text-muted">—</span> : <ResourceCell column={key} displayMode="detail" row={row} value={value} />}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
+    );
+  }
 }
 
 function detailKeys(route: RouteConfig, row: Record<string, unknown>, embedded: boolean) {

@@ -11,8 +11,6 @@ import { Panel } from "@/components/ui/panel";
 import { findRoute } from "@/config/routes/routes";
 import { apiFetch, getApiErrorMessage, type PageResponse } from "@/lib/api/client";
 import { serializeBaseSearch } from "@/lib/api/search";
-import { useAuthStore } from "@/lib/auth/auth-store";
-import { hasPermissionPrefix } from "@/lib/auth/permissions";
 import { DetailDrawer } from "@/components/common/resource/detail-drawer";
 import { CertificateDetailDrawer } from "@/modules/certificates/components/certificate-detail-drawer";
 import { CertificateCard } from "@/modules/certificates/components/certificate-card";
@@ -42,7 +40,7 @@ export function CourseTab({leaderId}: { leaderId: string }) {
                     formatDate(row.registrationDate),
                     workflowLabel(row.participationStatus),
                     row.scoreHidden === true ? "Không hiển thị" : scoreText(row.totalScore, row.passingScore),
-                    row.passed === undefined || row.passed === null ? workflowLabel(row.result) : row.passed ? "Đạt" : "Không đạt",
+                    row.finalResult === "PASSED" ? "Đạt" : row.finalResult === "FAILED" ? "Không đạt" : "Chưa có kết quả",
                     row.scoreNote,
                     row.id ? (
                         <Button
@@ -68,18 +66,11 @@ export function CourseTab({leaderId}: { leaderId: string }) {
 }
 
 export function CertificateTab({leaderId}: { leaderId: string }) {
-    const user = useAuthStore((state) => state.user);
     const [viewingCode, setViewingCode] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<ViewMode>("card");
-    // Admin giáo hạt / giáo xứ xem chứng nhận của huynh trưởng trong phạm vi quản lý (mọi cấp khóa, kể cả đã thu hồi)
-    // ngay trong hồ sơ; các tài khoản khác dùng danh sách chứng nhận theo quyền ở menu Chứng nhận.
-    const viaProfilePermission = hasPermissionPrefix(user, "organization.leader_certificate.read.");
     const query = useQuery({
-        queryKey: ["leader-detail-certificates", leaderId, viaProfilePermission],
-        queryFn: async () =>
-            viaProfilePermission
-                ? apiFetch<CertificateRow[]>(`/leaders/${encodeURIComponent(leaderId)}/certificates`)
-                : (await apiFetch<PageResponse<CertificateRow>>(`/certificates?${leaderRelatedQuery({"leader.id": leaderId}, "issueDate")}`)).content,
+        queryKey: ["leader-detail-certificates", leaderId],
+        queryFn: () => apiFetch<CertificateRow[]>(`/leaders/${encodeURIComponent(leaderId)}/certificates`),
     });
     return (
         <>
