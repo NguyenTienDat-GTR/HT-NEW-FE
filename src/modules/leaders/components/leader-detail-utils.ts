@@ -52,6 +52,7 @@ export type CourseParticipationRow = {
   passingScore?: number | string | null;
   passed?: boolean | null;
   result?: string | null;
+  finalResult?: "PASSED" | "FAILED" | null;
   review?: string | null;
   scoreNote?: string | null;
   approvalStatus?: string | null;

@@ -171,20 +171,15 @@ export function useCertificateDetail(id: string | null | undefined, endpoint: st
     enabled: Boolean(id),
     queryFn: () => apiFetch<Detail>(`${endpoint}/${encodeURIComponent(String(id))}`),
   });
-  // Chứng nhận đã thu hồi không có bản xem trước (BE cũng từ chối), nên chỉ tải khi đã biết chứng nhận chưa bị thu hồi.
-  const revoked = detailQuery.data?.approvalStatus === "REVOKED";
-  // Chứng nhận đang chờ xử lý (chờ gửi / chờ duyệt) chưa phải chứng nhận chính thức: không có bản xem trước và nhóm thông tin chứng nhận.
-  const waiting = isWaitingStatus(detailQuery.data?.approvalStatus);
+  const status = detailQuery.data?.approvalStatus;
+  const waiting = status === "PENDING" || status === "SUBMITTED";
+  const canPreview = detailQuery.data !== undefined && !waiting && status !== "REVOKED" && status !== "REJECTED";
   const previewQuery = useQuery({
-    queryKey: ["certificate-preview", id, detailQuery.data?.approvalStatus],
-    enabled: Boolean(id) && detailQuery.data !== undefined && !revoked && !waiting,
+    queryKey: ["certificate-preview", endpoint, id, status],
+    enabled: Boolean(id) && canPreview,
     queryFn: () => apiFetch<Preview>(`${endpoint}/${encodeURIComponent(String(id))}/preview`),
   });
-  return { detailQuery, previewQuery, revoked, waiting };
-}
-
-function isWaitingStatus(status: unknown) {
-  return status === "PENDING" || status === "SUBMITTED";
+  return { detailQuery, previewQuery, canPreview, waiting };
 }
 
 // Khi mở rộng, bản xem trước nằm cạnh thông tin. Drawer mặc định xếp các nhóm thông tin thành hai cột.
@@ -193,8 +188,9 @@ export function CertificateDetailBody({ detail, split, inDrawer = false }: {
   split: boolean;
   inDrawer?: boolean;
 }) {
-  const { detailQuery, previewQuery, revoked, waiting } = detail;
+  const { detailQuery, previewQuery, canPreview, waiting } = detail;
   const row = detailQuery.data;
+  const splitPreview = split && canPreview;
   const mergeResults = inDrawer && !waiting;
   const sections = SECTIONS.filter((section) =>
     !(waiting && section === CERTIFICATE_INFO) &&
@@ -208,22 +204,15 @@ export function CertificateDetailBody({ detail, split, inDrawer = false }: {
         <div className="rounded-lg border border-danger/30 bg-danger/5 p-3 text-sm text-danger">{getApiErrorMessage(detailQuery.error)}</div>
       ) : null}
       {row ? (
-        <div className={cn("gap-4", split && !waiting ? "grid items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]" : "space-y-4")}>
-          {waiting ? null : (
-          <div className={cn("space-y-4", split && "lg:order-2 lg:sticky lg:top-4")}>
-            {revoked ? (
-              <section className="rounded-xl border border-danger/30 bg-danger/5 p-5 text-sm text-foreground">
-                <h2 className="text-xs font-semibold uppercase tracking-[0.04em] text-danger">Xem trước chứng nhận</h2>
-                <p className="mt-2">Chứng nhận đã bị thu hồi nên không hiển thị bản xem trước và không xuất PDF được.</p>
-              </section>
-            ) : (
+        <div className={cn(splitPreview ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]" : "space-y-4")}>
+          {canPreview ? (
+            <div className={cn(splitPreview && "lg:order-2 lg:sticky lg:top-4")}>
               <PreviewPanel preview={previewQuery.data} loading={previewQuery.isLoading} error={previewQuery.isError ? getApiErrorMessage(previewQuery.error) : undefined} approved={row.approvalStatus === "APPROVED"} />
-            )}
-          </div>
-          )}
+            </div>
+          ) : null}
           <div className={cn(
             inDrawer ? "grid min-w-0 items-start gap-4 md:grid-cols-2" : "space-y-4",
-            split && !waiting && "lg:order-1 lg:grid-cols-1",
+            splitPreview && "lg:order-1 lg:grid-cols-1",
           )}>
             {waiting ? <WaitingNotice row={row} /> : null}
             {sections.filter((section) => section.visible?.(row) ?? true).map((section) => inDrawer && section === APPROVAL ? (
@@ -262,7 +251,7 @@ export function CertificateDetailDrawer({ id, onClose, endpoint }: { id?: string
         <Dialog.Content
           className={cn(
             "fixed bottom-0 right-0 top-0 z-50 flex w-full flex-col border-l border-border bg-white shadow-[var(--shadow-elevated)] transition-[max-width] duration-200 focus:outline-none",
-            expanded ? "max-w-[1280px]" : "max-w-[960px]",
+            expanded && detail.canPreview ? "max-w-[1280px]" : "max-w-[960px]",
           )}
         >
           <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-3.5">
@@ -273,7 +262,7 @@ export function CertificateDetailDrawer({ id, onClose, endpoint }: { id?: string
               </Dialog.Description>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <Tip label={expanded ? "Thu nhỏ drawer" : "Mở rộng drawer để xem chứng nhận lớn hơn"}>
+              {detail.canPreview ? <Tip label={expanded ? "Thu nhỏ drawer" : "Mở rộng drawer để xem chứng nhận lớn hơn"}>
                 <Button
                   aria-label={expanded ? "Thu nhỏ" : "Mở rộng"}
                   className="hidden sm:inline-flex"
@@ -284,7 +273,7 @@ export function CertificateDetailDrawer({ id, onClose, endpoint }: { id?: string
                 >
                   {expanded ? <ArrowsInSimple size={20} /> : <ArrowsOutSimple size={20} />}
                 </Button>
-              </Tip>
+              </Tip> : null}
               <Dialog.Close asChild>
                 <Button aria-label="Đóng" size="icon" variant="ghost">
                   <X size={20} />
