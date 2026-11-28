@@ -64,8 +64,9 @@ export type FormFieldSpec = {
   // Chỉ hiện trường khi danh sách lựa chọn từ API có từ hai mục trở lên (ví dụ tư cách gửi của tài khoản nhiều role).
   hideWhenSingleOption?: boolean;
   visibleWhen?: (values: Record<string, unknown>, mode: ResourceFormMode, user?: AuthUser | null) => boolean;
+  optionsForRow?: (row: Record<string, unknown>, mode: ResourceFormMode) => Option[] | undefined;
   requiredWhen?: (values: Record<string, unknown>, mode: ResourceFormMode) => boolean;
-  readOnlyWhen?: (values: Record<string, unknown>, mode: ResourceFormMode) => boolean;
+  readOnlyWhen?: (values: Record<string, unknown>, mode: ResourceFormMode, user?: AuthUser | null, row?: Record<string, unknown>) => boolean;
   // Dòng ghi chú luôn hiện dưới ô (ví dụ lý do ô đang bị khóa); trả về undefined thì không hiện.
   note?: (values: Record<string, unknown>, mode: ResourceFormMode) => string | undefined;
   readOnlyOnCreate?: boolean;
@@ -112,7 +113,7 @@ export type ResourceFormSpec = {
   method?: "POST" | "PUT" | "PATCH";
   submitLabel?: string;
   fields: FormFieldSpec[];
-  mapSubmit?: (values: Record<string, unknown>, mode: ResourceFormMode) => Record<string, unknown>;
+  mapSubmit?: (values: Record<string, unknown>, mode: ResourceFormMode, user?: AuthUser | null, row?: Record<string, unknown>) => Record<string, unknown>;
   // Form quản trị viên nhập dữ liệu cá nhân của người khác: bắt buộc tích xác nhận người đó đã được thông báo và đồng ý (không tích sẵn).
   // Khi gửi sẽ kèm subjectConsentConfirmed = true để BE ghi bằng chứng.
   consentAttestation?: boolean;

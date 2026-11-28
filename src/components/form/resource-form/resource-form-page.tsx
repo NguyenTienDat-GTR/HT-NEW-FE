@@ -103,10 +103,11 @@ export function ResourceFormPage({
     .map((field) => ({
       ...field,
       ...resolveOptionSource(field, mergedValues, user),
+      options: field.optionsForRow?.(initialValues, mode) ?? field.options,
       required: field.requiredWhen?.(mergedValues, mode) ?? field.required,
-      readOnlyOnEdit: field.readOnlyOnEdit || (field.readOnlyWhen?.(mergedValues, mode) ?? false),
+      readOnlyOnEdit: field.readOnlyOnEdit || (field.readOnlyWhen?.(mergedValues, mode, user, initialValues) ?? false),
       // Khóa được chọn sẵn từ tab của khóa: hiện tên khóa (không phải mã) kể cả khi khóa không nằm trong danh sách lựa chọn.
-      currentLabel: field.name === "courseCode" && prefillCourseName ? prefillCourseName : field.currentLabel,
+      currentLabel: field.name === "courseCode" && prefillCourseName ? prefillCourseName : effectiveRoute.kind === "parishes" && field.name === "parentParishId" && mode === "edit" && mergedValues.parentParishId === initialValues.parentParishId ? String(initialValues.parentParishName ?? "") : field.currentLabel,
     }));
 
   // Chỉ hiện khi bật cờ "khóa có cấp chứng nhận".
@@ -123,7 +124,7 @@ export function ResourceFormPage({
       if (Object.keys(nextErrors).length) throw new Error("Vui lòng kiểm tra các trường bắt buộc");
 
       const submitValues = pickVisibleValues(visibleFields, mergedValues, spec.extraValueNames);
-      const mapped = spec.mapSubmit ? spec.mapSubmit(submitValues, mode) : submitValues;
+      const mapped = spec.mapSubmit ? spec.mapSubmit(submitValues, mode, user, initialValues) : submitValues;
       const payload = spec.consentAttestation ? { ...mapped, subjectConsentConfirmed: true } : mapped;
       const path = spec.buildEndpoint
         ? spec.buildEndpoint({ ...submitValues, ...payload }, id)
@@ -183,7 +184,9 @@ export function ResourceFormPage({
   const compactForm = visibleFields.length <= 4 && !leaderLayout;
 
   function handleFieldChange(field: FormFieldSpec, value: FormValue) {
-    setValues((current) => nextValuesForField(current, field.name, value, mergedValues));
+    setValues((current) => effectiveRoute.kind === "parishes" && (field.name === "deaneryId" || (field.name === "unitType" && value === "PARISH"))
+      ? { ...current, [field.name]: value, parentParishId: "" }
+      : nextValuesForField(current, field.name, value, mergedValues));
   }
 
   function handleOtherFieldChange(fieldName: string, value: FormValue) {

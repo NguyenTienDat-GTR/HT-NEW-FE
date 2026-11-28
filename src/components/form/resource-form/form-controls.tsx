@@ -417,7 +417,7 @@ function OptionControl({
   const remoteSearch = useDebouncedValue(remoteSearchInput);
   const query = useQuery({
     queryKey: ["field-options", field.name, field.optionsEndpoint, field.optionSearchParam ? remoteSearch : ""],
-    enabled: Boolean(field.optionsEndpoint),
+    enabled: Boolean(field.optionsEndpoint && !field.options),
     queryFn: () => apiFetch<PageResponse<Record<string, unknown>> | Record<string, unknown>[]>(optionEndpointWithPaging(field.optionsEndpoint, field.optionSearchParam, remoteSearch)),
   });
   const apiOptions = rowsFromResponse(query.data).map((row) => optionFromRow(row, field.optionValue, field.optionLabel, field.optionLabelFields, field.optionLabelBuilder, field.optionDetailsBuilder));
