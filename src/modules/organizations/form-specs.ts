@@ -44,6 +44,10 @@ export const organizationFormSpecs: ResourceFormSpec[] = [
         optionsEndpoint: "/dioceses",
         optionValue: "id",
         optionLabel: "name",
+        optionsForRow: (row, mode) =>
+          mode === "edit" && row.dioceseId
+            ? [{ value: String(row.dioceseId), label: String(row.dioceseName || "Giáo phận") }]
+            : undefined,
         readOnlyOnCreate: true,
         readOnlyOnEdit: true,
         section: "Phạm vi",
