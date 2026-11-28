@@ -60,19 +60,54 @@ type SectionSpec = {
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const CERTIFICATE_INFO: SectionSpec = {
+  title: "Thông tin chứng nhận",
+  fields: [
+    { key: "certificateCode", label: "Mã chứng nhận", always: true },
+    { key: "oldCertificateCode", label: "Mã cũ" },
+    { key: "certificateName", label: "Tên chứng nhận", always: true },
+    { key: "issueDate", label: "Ngày cấp" },
+    { key: "approvalStatus", label: "Trạng thái", always: true },
+    { key: "finalResult", label: "Kết quả khóa", always: true },
+  ],
+};
+
+const LEARNING_RESULT: SectionSpec = {
+  title: "Kết quả học tập",
+  fields: [
+    // Khóa không bật "hiển thị điểm": cấp dưới cấp tổ chức khóa không thấy điểm (BE đã che).
+    { key: "totalScore", label: "Tổng điểm", render: (value, row) => (row.scoreHidden === true ? "Không hiển thị" : String(value ?? "—")) },
+    { key: "passed", label: "Đánh giá điểm", show: (row) => row.scoreHidden !== true },
+    { key: "scoreNote", label: "Nhận xét", fullWidth: true },
+  ],
+};
+
+const APPROVAL: SectionSpec = {
+  title: "Phê duyệt và người ký",
+  fields: [
+    { key: "signerName", label: "Người ký" },
+    { key: "signerTitle", label: "Chức danh người ký" },
+    { key: "approvedByName", label: "Người duyệt" },
+    { key: "approvedAt", label: "Ngày duyệt" },
+    { key: "approvedByException", label: "Duyệt ngoại lệ", show: (row) => row.approvedByException === true, render: (value) => (value === true ? "Có (chưa đạt điểm qua)" : "Không") },
+    { key: "exceptionApprovalReason", label: "Lý do duyệt ngoại lệ", fullWidth: true },
+    { key: "rejectionReason", label: "Lý do từ chối", fullWidth: true },
+  ],
+};
+
+const AUDIT: SectionSpec = {
+  title: "Lịch sử ghi nhận",
+  fields: [
+    { key: "createdByName", label: "Người tạo" },
+    { key: "createdAt", label: "Ngày tạo" },
+    { key: "updatedByName", label: "Người cập nhật" },
+    { key: "updatedAt", label: "Ngày cập nhật" },
+  ],
+};
+
 // Các nhóm thông tin, gom theo ý nghĩa. Mã định danh (UUID) không hiển thị.
 const SECTIONS: SectionSpec[] = [
-  {
-    title: "Thông tin chứng nhận",
-    fields: [
-      { key: "certificateCode", label: "Mã chứng nhận", always: true },
-      { key: "oldCertificateCode", label: "Mã cũ" },
-      { key: "certificateName", label: "Tên chứng nhận", always: true },
-      { key: "issueDate", label: "Ngày cấp" },
-      { key: "approvalStatus", label: "Trạng thái", always: true },
-      { key: "finalResult", label: "Kết quả khóa", always: true },
-    ],
-  },
+  CERTIFICATE_INFO,
   {
     title: "Huynh trưởng",
     fields: [
@@ -96,27 +131,8 @@ const SECTIONS: SectionSpec[] = [
       { key: "courseEndDate", label: "Ngày kết thúc" },
     ],
   },
-  {
-    title: "Kết quả học tập",
-    fields: [
-      // Khóa không bật "hiển thị điểm": cấp dưới cấp tổ chức khóa không thấy điểm (BE đã che).
-      { key: "totalScore", label: "Tổng điểm", render: (value, row) => (row.scoreHidden === true ? "Không hiển thị" : String(value ?? "—")) },
-      { key: "passed", label: "Đánh giá điểm", show: (row) => row.scoreHidden !== true },
-      { key: "scoreNote", label: "Nhận xét", fullWidth: true },
-    ],
-  },
-  {
-    title: "Phê duyệt và người ký",
-    fields: [
-      { key: "signerName", label: "Người ký" },
-      { key: "signerTitle", label: "Chức danh người ký" },
-      { key: "approvedByName", label: "Người duyệt" },
-      { key: "approvedAt", label: "Ngày duyệt" },
-      { key: "approvedByException", label: "Duyệt ngoại lệ", show: (row) => row.approvedByException === true, render: (value) => (value === true ? "Có (chưa đạt điểm qua)" : "Không") },
-      { key: "exceptionApprovalReason", label: "Lý do duyệt ngoại lệ", fullWidth: true },
-      { key: "rejectionReason", label: "Lý do từ chối", fullWidth: true },
-    ],
-  },
+  LEARNING_RESULT,
+  APPROVAL,
   {
     title: "Thu hồi chứng nhận",
     tone: "danger",
@@ -139,15 +155,7 @@ const SECTIONS: SectionSpec[] = [
       { key: "reissueReason", label: "Lý do cấp lại", always: true, fullWidth: true },
     ],
   },
-  {
-    title: "Lịch sử ghi nhận",
-    fields: [
-      { key: "createdByName", label: "Người tạo" },
-      { key: "createdAt", label: "Ngày tạo" },
-      { key: "updatedByName", label: "Người cập nhật" },
-      { key: "updatedAt", label: "Ngày cập nhật" },
-    ],
-  },
+  AUDIT,
 ];
 
 function hasValue(value: unknown) {
@@ -179,11 +187,20 @@ function isWaitingStatus(status: unknown) {
   return status === "PENDING" || status === "SUBMITTED";
 }
 
-// Nội dung chi tiết chứng nhận: thông tin gom nhóm + bản xem trước. split = bố cục 2 cột (thông tin | chứng nhận lớn).
-export function CertificateDetailBody({ detail, split }: { detail: ReturnType<typeof useCertificateDetail>; split: boolean }) {
+// Khi mở rộng, bản xem trước nằm cạnh thông tin. Drawer mặc định xếp các nhóm thông tin thành hai cột.
+export function CertificateDetailBody({ detail, split, inDrawer = false }: {
+  detail: ReturnType<typeof useCertificateDetail>;
+  split: boolean;
+  inDrawer?: boolean;
+}) {
   const { detailQuery, previewQuery, revoked, waiting } = detail;
   const row = detailQuery.data;
-  const sections = waiting ? SECTIONS.filter((section) => section.title !== "Thông tin chứng nhận") : SECTIONS;
+  const mergeResults = inDrawer && !waiting;
+  const sections = SECTIONS.filter((section) =>
+    !(waiting && section === CERTIFICATE_INFO) &&
+    !(mergeResults && section === LEARNING_RESULT) &&
+    !(inDrawer && section === AUDIT)
+  );
   return (
     <>
       {detailQuery.isLoading ? <div className="h-40 rounded-xl border border-border bg-white motion-safe:animate-pulse" /> : null}
@@ -204,10 +221,24 @@ export function CertificateDetailBody({ detail, split }: { detail: ReturnType<ty
             )}
           </div>
           )}
-          <div className={cn("space-y-4", split && !waiting && "lg:order-1")}>
+          <div className={cn(
+            inDrawer ? "grid min-w-0 items-start gap-4 md:grid-cols-2" : "space-y-4",
+            split && !waiting && "lg:order-1 lg:grid-cols-1",
+          )}>
             {waiting ? <WaitingNotice row={row} /> : null}
-            {sections.filter((section) => section.visible?.(row) ?? true).map((section) => (
-              <Section key={section.title} row={row} section={section} />
+            {sections.filter((section) => section.visible?.(row) ?? true).map((section) => inDrawer && section === APPROVAL ? (
+              <div className="grid min-w-0 gap-4 empty:hidden" key={section.title}>
+                <Section row={row} section={APPROVAL} />
+                <Section row={row} section={AUDIT} />
+              </div>
+            ) : (
+              <Section
+                key={section.title}
+                row={row}
+                section={mergeResults && section === CERTIFICATE_INFO
+                  ? { ...section, fields: [...section.fields, ...LEARNING_RESULT.fields] }
+                  : section}
+              />
             ))}
           </div>
         </div>
@@ -231,7 +262,7 @@ export function CertificateDetailDrawer({ id, onClose, endpoint }: { id?: string
         <Dialog.Content
           className={cn(
             "fixed bottom-0 right-0 top-0 z-50 flex w-full flex-col border-l border-border bg-white shadow-[var(--shadow-elevated)] transition-[max-width] duration-200 focus:outline-none",
-            expanded ? "max-w-[1280px]" : "max-w-[860px]",
+            expanded ? "max-w-[1280px]" : "max-w-[960px]",
           )}
         >
           <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-3.5">
@@ -263,7 +294,7 @@ export function CertificateDetailDrawer({ id, onClose, endpoint }: { id?: string
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50 p-4">
-            <CertificateDetailBody detail={detail} split={expanded} />
+            <CertificateDetailBody detail={detail} inDrawer split={expanded} />
           </div>
         </Dialog.Content>
       </Dialog.Portal>
@@ -275,7 +306,7 @@ export function CertificateDetailDrawer({ id, onClose, endpoint }: { id?: string
 function WaitingNotice({ row }: { row: Detail }) {
   const submitted = row.approvalStatus === "SUBMITTED";
   return (
-    <section className="rounded-xl border border-warning/40 bg-warning/5 p-4 text-sm text-foreground shadow-sm">
+    <section className="col-span-full rounded-xl border border-warning/40 bg-warning/5 p-4 text-sm text-foreground shadow-sm">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="text-sm font-semibold">Trạng thái chứng nhận</h2>
         <ResourceCell column="approvalStatus" displayMode="detail" row={row} value={row.approvalStatus} />
