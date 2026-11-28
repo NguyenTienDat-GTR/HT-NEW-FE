@@ -6,14 +6,14 @@ import { toast } from "sonner";
 import { ConfirmActionDialog } from "@/components/common/resource/confirm-action-dialog";
 import { Button } from "@/components/ui/button";
 import { apiFetch, apiMutation, getApiErrorMessage, type PageResponse } from "@/lib/api/client";
-import { hasPermissionPrefix } from "@/lib/auth/permissions";
 import { useAuthStore } from "@/lib/auth/auth-store";
+import { canManageParishParent } from "@/modules/organizations/form-specs";
 import { withFilters } from "@/lib/api/filters";
 import { resourceKey } from "@/lib/api/query-keys";
 
 type ParishOption = { id: string; name: string };
 
-// Admin giáo hạt / giáo phận (có quyền tạo giáo xứ trong phạm vi) đổi giáo xứ cha của giáo họ / giáo điểm, trong cùng giáo hạt.
+// Admin giáo hạt / giáo phận (có quyền sửa giáo xứ trong phạm vi) đổi giáo xứ cha của giáo họ / giáo điểm, trong cùng giáo hạt.
 // Huynh trưởng và tài khoản vẫn gắn vào chính giáo họ / giáo điểm nên phạm vi quyền của họ không đổi.
 export function ParentParishCard({ id, row }: { id: string; row: Record<string, unknown> }) {
   const user = useAuthStore((state) => state.user);
@@ -22,7 +22,7 @@ export function ParentParishCard({ id, row }: { id: string; row: Record<string, 
   const currentParentId = typeof row.parentParishId === "string" ? row.parentParishId : "";
   const [selected, setSelected] = useState(currentParentId);
   const [confirmPromote, setConfirmPromote] = useState(false);
-  const canChange = canChangeParentParish(user?.roles, hasPermissionPrefix(user, "organization.parish.create."));
+  const canChange = canManageParishParent(user);
 
   const optionsQuery = useQuery({
     queryKey: ["parent-parish-options", deaneryId],
@@ -93,8 +93,4 @@ export function ParentParishCard({ id, row }: { id: string; row: Record<string, 
       />
     </section>
   );
-}
-
-export function canChangeParentParish(roles: string[] | undefined, hasCreatePermission: boolean) {
-  return hasCreatePermission && !(roles ?? []).includes("SUPER_ADMIN");
 }

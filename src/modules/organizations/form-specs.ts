@@ -1,5 +1,13 @@
 import { compactPayload, type ResourceFormSpec } from "@/components/form/resource-form/types";
 import { withFilters } from "@/lib/api/filters";
+import { hasPermission, hasPermissionPrefix, isSuperAdmin } from "@/lib/auth/permissions";
+import type { AuthUser } from "@/lib/auth/auth-store";
+
+const canChangeParishDeanery = (user?: AuthUser | null) =>
+  (hasPermission(user, "organization.parish.update.all") || hasPermission(user, "organization.parish.update.diocese")) &&
+  hasPermissionPrefix(user, "organization.deanery.read.");
+export const canManageParishParent = (user?: AuthUser | null) =>
+  !isSuperAdmin(user) && ["all", "diocese", "deanery"].some((scope) => hasPermission(user, `organization.parish.update.${scope}`));
 
 export const organizationFormSpecs: ResourceFormSpec[] = [
   {
@@ -67,7 +75,17 @@ export const organizationFormSpecs: ResourceFormSpec[] = [
           { value: "GIAO_HO", label: "Giáo họ" },
           { value: "GIAO_DIEM", label: "Giáo điểm" },
         ],
-        readOnlyOnEdit: true,
+        optionsForRow: (row, mode) => {
+          if (mode !== "edit") return undefined;
+          const originalType = String(row.unitType ?? "PARISH");
+          const options = [
+            { value: "PARISH", label: "Giáo xứ" },
+            { value: "GIAO_HO", label: "Giáo họ" },
+            { value: "GIAO_DIEM", label: "Giáo điểm" },
+          ];
+          return options.filter((option) => option.value === "PARISH" || option.value === originalType);
+        },
+        readOnlyWhen: (_values, mode, user, row) => mode === "edit" && (row?.unitType === "PARISH" || !canManageParishParent(user)),
         helper: "Giáo họ / giáo điểm thuộc một giáo xứ và có admin riêng; admin giáo xứ cha không quản lý giáo họ / giáo điểm của mình.",
         section: "Thông tin cơ bản",
       },
@@ -79,8 +97,11 @@ export const organizationFormSpecs: ResourceFormSpec[] = [
         type: "select",
         required: true,
         optionsEndpoint: "/deaneries",
+        optionSourceForUser: (user) =>
+          hasPermissionPrefix(user, "organization.deanery.read.") ? undefined : { endpoint: "/parishes", optionValue: "deaneryId", optionLabel: "deaneryName" },
         optionValue: "id",
         optionLabel: "name",
+        readOnlyWhen: (_values, mode, user) => mode === "edit" && !canChangeParishDeanery(user),
         section: "Phạm vi",
       },
       {
@@ -89,9 +110,9 @@ export const organizationFormSpecs: ResourceFormSpec[] = [
         type: "select",
         optionValue: "id",
         optionLabel: "name",
-        createOnly: true,
         visibleWhen: (values) => values.unitType === "GIAO_HO" || values.unitType === "GIAO_DIEM",
         requiredWhen: (values) => values.unitType === "GIAO_HO" || values.unitType === "GIAO_DIEM",
+        readOnlyWhen: (_values, mode, user) => mode === "edit" && !canManageParishParent(user),
         buildOptionsEndpoint: (values) =>
           values.deaneryId ? withFilters("/parishes", { "deanery.id": values.deaneryId, unitType: "PARISH" }) : undefined,
         helper: "Chọn giáo hạt trước, rồi chọn giáo xứ cha trong giáo hạt đó.",
@@ -103,12 +124,12 @@ export const organizationFormSpecs: ResourceFormSpec[] = [
       { name: "patronSaintDay", label: "Ngày bổn mạng", type: "daymonth", helper: "Chỉ gồm ngày và tháng, không có năm.", section: "Mốc thời gian" },
       { name: "establishmentDate", label: "Ngày thành lập", type: "date", section: "Mốc thời gian" },
     ],
-    mapSubmit: (values, mode) => {
+    mapSubmit: (values, mode, user, row) => {
       const payload = compactPayload(values);
       if (mode === "edit") {
-        delete payload.deaneryId;
-        delete payload.unitType;
-        delete payload.parentParishId;
+        if (!canChangeParishDeanery(user)) delete payload.deaneryId;
+        if (row?.unitType === "PARISH" || !canManageParishParent(user) || payload.unitType !== "PARISH") delete payload.unitType;
+        if (!canManageParishParent(user) || payload.unitType === "PARISH" || payload.parentParishId === row?.parentParishId) delete payload.parentParishId;
       } else if (payload.unitType === "PARISH") {
         delete payload.parentParishId;
       }
