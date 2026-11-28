@@ -164,7 +164,7 @@ const PARTICIPATION_SECTIONS: (DetailSection | DetailSection[])[] = [
   },
   {
     title: "Kết quả khóa huấn luyện",
-    visible: (row) => row.scoreHidden === true || row.totalScore !== null && row.totalScore !== undefined || Array.isArray(row.componentScores) && row.componentScores.length > 0 || hasText(row.scoreNote),
+    visible: (row) => row.scoreHidden === true || row.totalScore != null || Array.isArray(row.componentScores) && row.componentScores.length > 0 || hasText(row.finalResult) || hasText(row.scoreNote),
     fields: [
       { key: "componentScores", label: "Điểm thành phần", wide: true, render: (row) => <ComponentScoreList scores={row.componentScores} />, visible: (row) => Array.isArray(row.componentScores) && row.componentScores.length > 0 },
       // Khóa không bật "hiển thị điểm": cấp dưới cấp tổ chức khóa không thấy điểm (BE đã che), chỉ thấy kết quả.

@@ -162,18 +162,32 @@ function SectionedDetail({ row, sections, twoColumns }: {
   twoColumns: boolean;
 }) {
   const embedded = Boolean(useEmbeddedResource());
+  const cards = sections.map((section) => Array.isArray(section)
+    ? section.map(renderSection).filter((card) => card !== null)
+    : renderSection(section));
   return (
-    <div className={`grid grid-cols-1 items-start gap-3${twoColumns ? " md:grid-cols-2" : ""}`}>
-      {sections.map((item) => Array.isArray(item) ? (
-        <div className={`grid gap-3${twoColumns ? " md:col-start-2" : ""}`} key={item[0].title}>
-          {item.map(renderSection)}
-        </div>
-      ) : renderSection(item))}
+    <div className={`grid grid-cols-1 items-start gap-3${twoColumns ? " md:grid-cols-2 md:[&>:last-child:nth-child(odd)]:col-span-full" : ""}`}>
+      {cards.map((item, index) => {
+        if (!Array.isArray(item) || item.length < 2 || !cards[index - 1]) return item;
+        return <div className="grid min-w-0 gap-3" key={item[0].key}>{item}</div>;
+      })}
     </div>
   );
 
   function renderSection(section: DetailSection) {
     if (section.visible && !section.visible(row)) return null;
+    const fields = section.fields.filter((field) => field.visible?.(row, embedded) ?? true).map((field) => ({
+      ...field,
+      fieldValue: field.value ? field.value(row) : row[field.key],
+    }));
+    const hasData = fields.some(({ fieldValue }) => {
+      if (typeof fieldValue === "string") return fieldValue.trim() !== "";
+      if (Array.isArray(fieldValue)) return fieldValue.length > 0;
+      return fieldValue != null;
+    });
+    if (twoColumns && !hasData && !fields.some(({ key }) => key === "totalScore" && row.scoreHidden === true)) {
+      return null;
+    }
     return (
       <section className="rounded-xl border border-border bg-white p-4 shadow-sm" key={section.title}>
         <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
@@ -181,8 +195,7 @@ function SectionedDetail({ row, sections, twoColumns }: {
           {section.title}
         </h2>
         <dl className="mt-2.5 grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
-          {section.fields.filter((field) => field.visible?.(row, embedded) ?? true).map(({ key, label, wide, value: getValue, render }) => {
-            const value = getValue ? getValue(row) : row[key];
+          {fields.map(({ key, label, wide, fieldValue: value, render }) => {
             const empty = !render && (value === null || value === undefined || value === "");
             return (
               <div className={wide ? "sm:col-span-2" : undefined} key={key}>
