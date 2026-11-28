@@ -159,7 +159,7 @@ const SECTIONS: SectionSpec[] = [
 ];
 
 function hasValue(value: unknown) {
-  if (value === null || value === undefined || value === "") return false;
+  if (value == null || (typeof value === "string" && !value.trim())) return false;
   // Mã định danh (UUID) không có ý nghĩa với người xem.
   return !(typeof value === "string" && UUID_PATTERN.test(value));
 }
@@ -192,11 +192,19 @@ export function CertificateDetailBody({ detail, split, inDrawer = false }: {
   const row = detailQuery.data;
   const splitPreview = split && canPreview;
   const mergeResults = inDrawer && !waiting;
-  const sections = SECTIONS.filter((section) =>
-    !(waiting && section === CERTIFICATE_INFO) &&
-    !(mergeResults && section === LEARNING_RESULT) &&
-    !(inDrawer && section === AUDIT)
-  );
+  const cards = row ? SECTIONS.map((section) => {
+    if (waiting && section === CERTIFICATE_INFO || mergeResults && section === LEARNING_RESULT || inDrawer && section === AUDIT) {
+      return null;
+    }
+    if (inDrawer && section === APPROVAL) {
+      const approval = renderSection(APPROVAL, row);
+      const audit = renderSection(AUDIT, row);
+      return approval && audit ? <div className="grid min-w-0 gap-4" key={section.title}>{approval}{audit}</div> : approval ?? audit;
+    }
+    return renderSection(mergeResults && section === CERTIFICATE_INFO
+      ? { ...section, fields: [...section.fields, ...LEARNING_RESULT.fields] }
+      : section, row, inDrawer);
+  }) : [];
   return (
     <>
       {detailQuery.isLoading ? <div className="h-40 rounded-xl border border-border bg-white motion-safe:animate-pulse" /> : null}
@@ -210,25 +218,14 @@ export function CertificateDetailBody({ detail, split, inDrawer = false }: {
               <PreviewPanel preview={previewQuery.data} loading={previewQuery.isLoading} error={previewQuery.isError ? getApiErrorMessage(previewQuery.error) : undefined} approved={row.approvalStatus === "APPROVED"} />
             </div>
           ) : null}
-          <div className={cn(
-            inDrawer ? "grid min-w-0 items-start gap-4 md:grid-cols-2" : "space-y-4",
-            splitPreview && "lg:order-1 lg:grid-cols-1",
-          )}>
+          <div className={cn("min-w-0 space-y-4", splitPreview && "lg:order-1")}>
             {waiting ? <WaitingNotice row={row} /> : null}
-            {sections.filter((section) => section.visible?.(row) ?? true).map((section) => inDrawer && section === APPROVAL ? (
-              <div className="grid min-w-0 gap-4 empty:hidden" key={section.title}>
-                <Section row={row} section={APPROVAL} />
-                <Section row={row} section={AUDIT} />
-              </div>
-            ) : (
-              <Section
-                key={section.title}
-                row={row}
-                section={mergeResults && section === CERTIFICATE_INFO
-                  ? { ...section, fields: [...section.fields, ...LEARNING_RESULT.fields] }
-                  : section}
-              />
-            ))}
+            <div className={cn(
+              inDrawer ? "grid items-start gap-4 md:grid-cols-2 md:[&>:last-child:nth-child(odd)]:col-span-full" : "space-y-4",
+              inDrawer && splitPreview && "lg:grid-cols-1",
+            )}>
+              {cards}
+            </div>
           </div>
         </div>
       ) : null}
@@ -295,7 +292,7 @@ export function CertificateDetailDrawer({ id, onClose, endpoint }: { id?: string
 function WaitingNotice({ row }: { row: Detail }) {
   const submitted = row.approvalStatus === "SUBMITTED";
   return (
-    <section className="col-span-full rounded-xl border border-warning/40 bg-warning/5 p-4 text-sm text-foreground shadow-sm">
+    <section className="rounded-xl border border-warning/40 bg-warning/5 p-4 text-sm text-foreground shadow-sm">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="text-sm font-semibold">Trạng thái chứng nhận</h2>
         <ResourceCell column="approvalStatus" displayMode="detail" row={row} value={row.approvalStatus} />
@@ -310,11 +307,12 @@ function WaitingNotice({ row }: { row: Detail }) {
   );
 }
 
-function Section({ section, row }: { section: SectionSpec; row: Detail }) {
+function renderSection(section: SectionSpec, row: Detail, requireData = false) {
+  if (section.visible && !section.visible(row)) return null;
   const fields = section.fields.filter((field) => (field.always || hasValue(row[field.key])) && (field.show?.(row) ?? true));
-  if (fields.length === 0) return null;
+  if (fields.length === 0 || (requireData && !fields.some((field) => hasValue(row[field.key])))) return null;
   return (
-    <section className={cn("rounded-xl border bg-white p-4 shadow-sm", section.tone === "danger" ? "border-danger/30" : "border-border")}>
+    <section className={cn("rounded-xl border bg-white p-4 shadow-sm", section.tone === "danger" ? "border-danger/30" : "border-border")} key={section.title}>
       <h2 className={cn("text-sm font-semibold", section.tone === "danger" ? "text-danger" : "text-foreground")}>{section.title}</h2>
       <dl className="mt-2.5 grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2 min-[900px]:grid-cols-3">
         {fields.map((field) => (
