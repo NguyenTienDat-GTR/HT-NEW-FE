@@ -30,6 +30,8 @@ export type EmbeddedResource = {
   canRegisterCourse?: boolean;
   // Khóa quá khứ: có nút import danh sách tham dự từ Excel, duyệt chứng nhận phải chọn ngày duyệt.
   coursePast?: boolean;
+  // Chỉ đơn vị sở hữu khóa được chọn các cột điểm và kết quả trong hộp thoại xuất Excel.
+  viewerOwnsCourse?: boolean;
   // Tên khóa đang xem (để form mở từ tab hiện tên khóa thay vì mã).
   courseName?: string;
 };

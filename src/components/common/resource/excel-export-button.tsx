@@ -17,6 +17,9 @@ import { excelJobsStore } from "@/lib/jobs/excel-jobs-store";
 import { cn } from "@/lib/utils";
 import { groupExportColumns } from "./excel-export-groups";
 import { exportLevelOf, templateGroupOptions, type TemplateGroupBy } from "./excel-export-scope";
+import { useEmbeddedResource } from "./embedded-resource-context";
+
+const SCORE_RESULT_COLUMNS = new Set(["Điểm đạt", "Tổng điểm", "Điểm thành phần", "Kết quả", "Đạt / Không đạt", "Nhận xét", "Ghi chú điểm"]);
 
 // Endpoint danh sách -> tên file xuất. Chỉ các danh sách có endpoint `/export` ở backend mới có nút xuất.
 export const EXCEL_EXPORT_FILES: Record<string, string> = {
@@ -137,6 +140,8 @@ export function ExcelExportButton({ endpoint, queryString, empty = false, tab }:
 
 function ExcelExportDialog({ endpoint, queryString, onClose, tab }: { endpoint: string; queryString: string; onClose: () => void; tab?: string }) {
   const user = useAuthStore((state) => state.user);
+  const embedded = useEmbeddedResource();
+  const hideScoreResultColumns = Boolean(embedded && embedded.viewerOwnsCourse !== true);
   const kind = EXPORT_KINDS[endpoint];
   const courseCode = endpoint === TEMPLATE_ENDPOINT ? courseCodeOf(queryString) : null;
   const canConfigureTemplate = isSuperAdmin(user) || hasPermissionPrefix(user, "training.registration_template.update.");
@@ -157,7 +162,10 @@ function ExcelExportDialog({ endpoint, queryString, onClose, tab }: { endpoint: 
     enabled: Boolean(kind),
     staleTime: 60 * 60 * 1000,
   });
-  const allColumns = useMemo(() => columnsQuery.data ?? [], [columnsQuery.data]);
+  const allColumns = useMemo(
+    () => (columnsQuery.data ?? []).filter((column) => !hideScoreResultColumns || !SCORE_RESULT_COLUMNS.has(column)),
+    [columnsQuery.data, hideScoreResultColumns],
+  );
   // Cột mặc định của tab (đúng thứ tự file, chỉ giữ cột còn tồn tại); tab chưa khai báo hoặc không khớp cột nào thì là tất cả.
   const defaultColumns = useMemo(() => {
     const wanted = defaultColumnsFor(endpoint, tab) ?? [];
@@ -166,7 +174,7 @@ function ExcelExportDialog({ endpoint, queryString, onClose, tab }: { endpoint: 
   }, [endpoint, tab, allColumns]);
   // Lựa chọn lần trước của đúng tab này (chỉ giữ cột còn tồn tại); chưa từng chọn thì dùng cột mặc định.
   const chosen = useMemo(() => {
-    if (selected) return selected;
+    if (selected) return selected.filter((column) => allColumns.includes(column));
     const stored = typeof window === "undefined" ? null : readStoredColumns(endpoint, tab);
     const kept = stored?.filter((column) => allColumns.includes(column)) ?? [];
     return kept.length ? kept : defaultColumns;
@@ -193,7 +201,7 @@ function ExcelExportDialog({ endpoint, queryString, onClose, tab }: { endpoint: 
       path = buildExportPath(endpoint, queryString, extra, "/template-export");
     } else {
       // Chọn đủ mọi cột thì không gửi danh sách cột (backend hiểu là tất cả).
-      if (chosen.length && chosen.length < allColumns.length) {
+      if (chosen.length && (chosen.length < allColumns.length || hideScoreResultColumns)) {
         allColumns.filter((column) => chosen.includes(column)).forEach((column) => extra.append("columns", column));
       }
       path = buildExportPath(endpoint, queryString, extra);
