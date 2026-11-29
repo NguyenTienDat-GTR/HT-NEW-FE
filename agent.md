@@ -630,3 +630,5 @@ BE tương ứng: `BE/project.md` mục "Training Course Registration Control an
 
 ## feat/bo-sung-thong-tin-xuat-excel-khoa
 - Hộp thoại xuất Excel ở các tab đăng ký, danh sách tham dự và chia đội đưa Giới tính, Ngày sinh, Năm đạt cấp HT hiện tại vào nhóm "Huynh trưởng" để người dùng dễ chọn. Xuất theo mẫu đăng ký không dùng danh sách cột nên không thay đổi.
+## fix/tim-kiem-quyen-cua-toi
+- Màn "Quyền của tôi" không giữ dữ liệu của lần tìm kiếm trước trong khi đang tải truy vấn có từ khóa mới. Nhờ vậy kết quả đang hiện luôn khớp với từ khóa đã gửi; giao diện hiển thị trạng thái tải thay vì các quyền cũ gây hiểu nhầm.
