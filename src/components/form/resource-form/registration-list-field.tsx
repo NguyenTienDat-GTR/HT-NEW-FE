@@ -13,7 +13,7 @@ import { useLeaderLevelList } from "@/modules/leader-levels/leader-level-store";
 import { CourseConditionsBox } from "@/modules/training-courses/components/course-conditions";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/modules/leaders/components/leader-detail-utils";
-import { optionFromRow, rowsFromResponse } from "./api-utils";
+import { optionFromRow } from "./api-utils";
 
 export type RegistrationCandidate = {
   id: string;
@@ -39,6 +39,22 @@ export type RegistrationEntry = RegistrationCandidate & { reason?: string; note?
 export type RegistrationListMode = "standard" | "exception";
 
 const PAGE_SIZE = 10;
+const ORGANIZATION_PAGE_SIZE = 100;
+
+// API danh mục tổ chức được phân trang (tối đa 100 dòng/trang). Modal lập danh sách
+// cần dùng toàn bộ phạm vi được phép để lọc chéo giáo hạt - đơn vị cơ sở, vì chỉ lấy
+// trang đầu sẽ làm mất giáo xứ/giáo họ/giáo điểm ở những trang sau.
+async function fetchAllOrganizationRows(endpoint: string): Promise<Record<string, unknown>[]> {
+  const first = await apiFetch<PageResponse<Record<string, unknown>> | Record<string, unknown>[]>(`${endpoint}?page=0&size=${ORGANIZATION_PAGE_SIZE}`);
+  if (Array.isArray(first)) return first;
+
+  const rows = [...(first.content ?? [])];
+  for (let page = 1; page < first.totalPages; page += 1) {
+    const next = await apiFetch<PageResponse<Record<string, unknown>>>(`${endpoint}?page=${page}&size=${ORGANIZATION_PAGE_SIZE}`);
+    rows.push(...(next.content ?? []));
+  }
+  return rows;
+}
 
 export function registrationEntries(value: unknown): RegistrationEntry[] {
   return Array.isArray(value) ? (value as RegistrationEntry[]).filter((item) => item && typeof item === "object" && "id" in item) : [];
@@ -177,14 +193,14 @@ function RegistrationCandidateModal({
 
   const deaneriesQuery = useQuery({
     queryKey: ["registration-scope", "deaneries"],
-    queryFn: () => apiFetch<PageResponse<Record<string, unknown>> | Record<string, unknown>[]>("/deaneries?page=0&size=100"),
+    queryFn: () => fetchAllOrganizationRows("/deaneries"),
   });
   const parishesQuery = useQuery({
     queryKey: ["registration-scope", "parishes"],
-    queryFn: () => apiFetch<PageResponse<Record<string, unknown>> | Record<string, unknown>[]>("/parishes?page=0&size=100"),
+    queryFn: () => fetchAllOrganizationRows("/parishes"),
   });
-  const deaneryOptions = useMemo(() => rowsFromResponse(deaneriesQuery.data).map((row) => optionFromRow(row, "id", "name")), [deaneriesQuery.data]);
-  const parishRows = useMemo(() => rowsFromResponse(parishesQuery.data), [parishesQuery.data]);
+  const deaneryOptions = useMemo(() => (deaneriesQuery.data ?? []).map((row) => optionFromRow(row, "id", "name")), [deaneriesQuery.data]);
+  const parishRows = parishesQuery.data ?? [];
   const parishOptions = useMemo(
     () =>
       parishRows

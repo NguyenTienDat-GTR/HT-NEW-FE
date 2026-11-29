@@ -640,3 +640,6 @@ BE tương ứng: `BE/project.md` mục "Training Course Registration Control an
 
 ## fix/tim-kiem-quyen-cua-toi
 - Màn "Quyền của tôi" không giữ dữ liệu của lần tìm kiếm trước trong khi đang tải truy vấn có từ khóa mới. Nhờ vậy kết quả đang hiện luôn khớp với từ khóa đã gửi; giao diện hiển thị trạng thái tải thay vì các quyền cũ gây hiểu nhầm.
+
+## fix/registration-organization-dropdown
+- Hai modal lập danh sách đăng ký đủ điều kiện và ngoại lệ tải toàn bộ các trang giáo hạt, giáo xứ/giáo họ/giáo điểm trong phạm vi quyền rồi mới lọc theo giáo hạt.
