@@ -90,7 +90,7 @@ export const organizationFormSpecs: ResourceFormSpec[] = [
           return options.filter((option) => option.value === "PARISH" || option.value === originalType);
         },
         readOnlyWhen: (_values, mode, user, row) => mode === "edit" && (row?.unitType === "PARISH" || !canManageParishParent(user)),
-        helper: "Giáo họ / giáo điểm thuộc một giáo xứ và có admin riêng; admin giáo xứ cha không quản lý giáo họ / giáo điểm của mình.",
+        helper: "Giáo họ / giáo điểm có thể thuộc một giáo xứ và có admin riêng; admin giáo xứ cha không quản lý giáo họ / giáo điểm của mình.",
         section: "Thông tin cơ bản",
       },
       { name: "name", label: "Tên đơn vị", required: true, section: "Thông tin cơ bản" },
@@ -115,11 +115,10 @@ export const organizationFormSpecs: ResourceFormSpec[] = [
         optionValue: "id",
         optionLabel: "name",
         visibleWhen: (values) => values.unitType === "GIAO_HO" || values.unitType === "GIAO_DIEM",
-        requiredWhen: (values) => values.unitType === "GIAO_HO" || values.unitType === "GIAO_DIEM",
         readOnlyWhen: (_values, mode, user) => mode === "edit" && !canManageParishParent(user),
         buildOptionsEndpoint: (values) =>
           values.deaneryId ? withFilters("/parishes", { "deanery.id": values.deaneryId, unitType: "PARISH" }) : undefined,
-        helper: "Chọn giáo hạt trước, rồi chọn giáo xứ cha trong giáo hạt đó.",
+        helper: "Không bắt buộc. Nếu có giáo xứ cha, hãy chọn giáo hạt trước rồi chọn giáo xứ trong giáo hạt đó.",
         section: "Phạm vi",
       },
       { name: "chaplain", label: "Cha tuyên úy", section: "Thông tin cơ bản" },
