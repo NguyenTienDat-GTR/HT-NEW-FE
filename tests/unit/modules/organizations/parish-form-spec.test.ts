@@ -9,7 +9,8 @@ describe("form giáo xứ / giáo họ / giáo điểm", () => {
     expect(spec.getInitialValues?.(null)).toEqual({ unitType: "PARISH" });
     expect(parent.visibleWhen?.({ unitType: "PARISH" }, "create")).toBe(false);
     expect(parent.visibleWhen?.({ unitType: "GIAO_HO" }, "create")).toBe(true);
-    expect(parent.requiredWhen?.({ unitType: "GIAO_DIEM" }, "create")).toBe(true);
+    expect(parent.required).toBeUndefined();
+    expect(parent.requiredWhen).toBeUndefined();
   });
 
   it("chỉ liệt kê giáo xứ cha thuộc giáo hạt đã chọn", () => {

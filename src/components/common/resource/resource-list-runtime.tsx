@@ -515,7 +515,7 @@ export function ResourceListRuntime({ route, config }: ResourceListRuntimeProps)
         endpoint="/parishes/import"
         templateFileName="mau-import-giao-xu.xlsx"
         templatePath="/parishes/import-template"
-        hint="Bắt buộc: Tên giáo xứ và Tên giáo hạt (chọn từ danh sách, giáo hạt phải đã có trong hệ thống). Cột Loại để trống nếu là giáo xứ; giáo họ / giáo điểm phải chọn Loại và nhập thêm Giáo xứ cha (cùng giáo hạt). Các cột còn lại có thể để trống."
+        hint="Bắt buộc: Tên giáo xứ và Tên giáo hạt (chọn từ danh sách, giáo hạt phải đã có trong hệ thống). Cột Loại để trống nếu là giáo xứ; giáo họ / giáo điểm phải chọn Loại. Giáo xứ cha không bắt buộc; nếu nhập thì phải thuộc cùng giáo hạt. Các cột còn lại có thể để trống."
         title="Nhập excel giáo xứ"
       />
     ) : embedded?.tab === "participations" && effectiveRoute.endpoint === "/training/participants" && scoreCourseCode && !courseDisabled && canImportParticipants ? (
