@@ -1988,6 +1988,8 @@ export interface components {
             /** Format: uuid */
             leaderId?: string;
             leaderFullName?: string;
+            /** Format: date */
+            leaderBirthDate?: string;
             courseCode?: string;
             courseName?: string;
             totalScore?: number;

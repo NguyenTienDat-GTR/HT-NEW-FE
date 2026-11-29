@@ -102,6 +102,7 @@ const PARTICIPATION_SECTIONS: (DetailSection | DetailSection[])[] = [
     title: "Thông tin huynh trưởng",
     fields: [
       { key: "leaderFullName", label: "Họ và tên", wide: true },
+      { key: "leaderBirthDate", label: "Ngày sinh" },
       { key: "leaderLevel", label: "Cấp huynh trưởng" },
       {
         key: "leaderLevelHistory",
