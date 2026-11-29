@@ -14,6 +14,11 @@ describe("groupExportColumns", () => {
     expect(groups?.at(-1)).toEqual({ title: "Khác", columns: ["Cột mới của backend"] });
   });
 
+  it("đưa thông tin hồ sơ mới của chứng nhận vào nhóm Huynh trưởng", () => {
+    const groups = groupExportColumns("/certificates", ["Tên thánh", "Giới tính", "Ngày sinh", "Năm đạt cấp HT hiện tại"]);
+    expect(groups?.[0]).toEqual({ title: "Huynh trưởng", columns: ["Tên thánh", "Giới tính", "Ngày sinh", "Năm đạt cấp HT hiện tại"] });
+  });
+
   it("không chia nhóm khi endpoint chưa khai báo", () => {
     expect(groupExportColumns("/dioceses", ["Tên giáo phận"])).toBeNull();
   });
