@@ -3,8 +3,9 @@ import { groupExportColumns } from "@/components/common/resource/excel-export-gr
 
 describe("groupExportColumns", () => {
   it("chia cột vào nhóm, giữ thứ tự file và bỏ nhóm rỗng", () => {
-    const groups = groupExportColumns("/training/participants", ["Tên thánh", "Họ và tên", "Giáo hạt", "Tổng điểm", "Điểm thành phần"]);
+    const groups = groupExportColumns("/training/participants", ["Tên thánh", "Họ và tên", "Giới tính", "Ngày sinh", "Năm đạt cấp HT hiện tại", "Giáo hạt", "Tổng điểm", "Điểm thành phần"]);
     expect(groups?.map((group) => group.title)).toEqual(["Huynh trưởng", "Đơn vị", "Điểm và kết quả"]);
+    expect(groups?.[0].columns).toEqual(["Tên thánh", "Họ và tên", "Giới tính", "Ngày sinh", "Năm đạt cấp HT hiện tại"]);
     expect(groups?.[2].columns).toEqual(["Tổng điểm", "Điểm thành phần"]);
   });
 
