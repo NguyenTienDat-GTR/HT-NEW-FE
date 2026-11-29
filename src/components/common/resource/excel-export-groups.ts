@@ -6,7 +6,7 @@ export type ColumnGroup = { title: string; columns: string[] };
 const SYSTEM_COLUMNS = ["Ngày tạo", "Người tạo"];
 
 const PARTICIPATION_GROUPS: ColumnGroup[] = [
-  { title: "Huynh trưởng", columns: ["Tên thánh", "Họ và tên", "Email", "Số điện thoại", "Cấp độ hiện tại"] },
+  { title: "Huynh trưởng", columns: ["Tên thánh", "Họ và tên", "Giới tính", "Ngày sinh", "Năm đạt cấp HT hiện tại", "Email", "Số điện thoại", "Cấp độ hiện tại"] },
   { title: "Đơn vị", columns: ["Giáo xứ / giáo họ / giáo điểm", "Giáo hạt"] },
   {
     title: "Đăng ký tham dự",
@@ -22,7 +22,7 @@ export const EXCEL_EXPORT_GROUPS: Record<string, ColumnGroup[]> = {
   "/training/participants": PARTICIPATION_GROUPS,
   "/training/participants/teams": PARTICIPATION_GROUPS,
   "/certificates": [
-    { title: "Huynh trưởng", columns: ["Tên thánh", "Họ và tên", "Số điện thoại", "Giáo xứ / giáo họ / giáo điểm"] },
+    { title: "Huynh trưởng", columns: ["Tên thánh", "Họ và tên", "Giới tính", "Ngày sinh", "Năm đạt cấp HT hiện tại", "Số điện thoại", "Giáo xứ / giáo họ / giáo điểm"] },
     { title: "Chứng nhận", columns: ["Mã chứng nhận", "Mã chứng nhận cũ", "Tên chứng nhận", "Khóa huấn luyện", "Ngày cấp"] },
     { title: "Điểm và kết quả", columns: ["Tổng điểm", "Điểm đạt", "Kết quả"] },
     {

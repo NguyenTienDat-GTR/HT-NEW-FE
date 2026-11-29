@@ -46,7 +46,8 @@ const EXPORT_KINDS: Record<string, string> = {
 
 // Cột tick sẵn khi mở hộp thoại lần đầu (tên cột đúng như backend trả về). Khóa theo tab của khóa huấn luyện, không có tab thì theo endpoint.
 // Luôn có tên thánh, họ và tên, giáo xứ, số điện thoại; còn lại tùy nội dung tab. Không cột nào khớp (backend đổi tên cột) thì chọn tất cả.
-const BASE_COLUMNS = ["Tên thánh", "Họ và tên", "Số điện thoại", "Giáo xứ / giáo họ / giáo điểm"];
+// Ba trường hồ sơ bổ sung được tick sẵn ở mọi tab có xuất Excel trong chi tiết khóa; mẫu đăng ký không dùng danh sách này.
+const BASE_COLUMNS = ["Tên thánh", "Họ và tên", "Giới tính", "Ngày sinh", "Năm đạt cấp HT hiện tại", "Số điện thoại", "Giáo xứ / giáo họ / giáo điểm"];
 const DEFAULT_COLUMNS: Record<string, string[]> = {
   "tab:registrations": [...BASE_COLUMNS, "Giáo hạt", "Ngày đăng ký", "Trạng thái duyệt đăng ký", "Ghi chú"],
   "tab:approvals": [...BASE_COLUMNS, "Giáo hạt", "Ngày đăng ký", "Trạng thái duyệt đăng ký", "Lý do ngoại lệ", "Nhận xét"],

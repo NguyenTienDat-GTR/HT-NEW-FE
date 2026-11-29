@@ -628,5 +628,8 @@ BE tương ứng: `BE/project.md` mục "Training Course Registration Control an
 ## fix/font-tieng-viet-he-thong
 - Font giao diện đổi sang Segoe UI / Arial theo bộ font hệ thống để tránh lỗi hiển thị tiếng Việt từ các tệp subset của Plus Jakarta Sans tự host. Không tải font từ mạng khi build hoặc khi mở trang; các font riêng trong trình thiết kế và mẫu Excel vẫn theo lựa chọn của người dùng.
 
+## feat/bo-sung-thong-tin-xuat-excel-khoa
+- Hộp thoại xuất Excel ở mọi tab có xuất trong chi tiết khóa (đăng ký, duyệt đăng ký, danh sách tham dự, chia đội, chấm điểm, duyệt chứng nhận) đưa Giới tính, Ngày sinh, Năm đạt cấp HT hiện tại vào nhóm "Huynh trưởng" và tick sẵn khi mở. Xuất theo mẫu đăng ký không dùng danh sách cột nên không thay đổi.
+
 ## fix/tim-kiem-quyen-cua-toi
 - Màn "Quyền của tôi" không giữ dữ liệu của lần tìm kiếm trước trong khi đang tải truy vấn có từ khóa mới. Nhờ vậy kết quả đang hiện luôn khớp với từ khóa đã gửi; giao diện hiển thị trạng thái tải thay vì các quyền cũ gây hiểu nhầm.
