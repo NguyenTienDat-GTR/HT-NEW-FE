@@ -33,7 +33,6 @@ export function useMyPermissions(params: BaseSearchParams) {
   return useQuery({
     queryKey: myPermissionKeys.list(params),
     queryFn: () => apiFetch<PageResponse<MyPermission>>(`/auth/me/permissions?${queryString}`),
-    placeholderData: (previous) => previous,
   });
 }
 
