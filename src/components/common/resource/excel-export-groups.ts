@@ -6,7 +6,7 @@ export type ColumnGroup = { title: string; columns: string[] };
 const SYSTEM_COLUMNS = ["Ngày tạo", "Người tạo"];
 
 const PARTICIPATION_GROUPS: ColumnGroup[] = [
-  { title: "Huynh trưởng", columns: ["Tên thánh", "Họ và tên", "Giới tính", "Ngày sinh", "Năm đạt cấp HT hiện tại", "Email", "Số điện thoại", "Cấp độ hiện tại"] },
+  { title: "Huynh trưởng", columns: ["Tên thánh", "Họ và tên", "Ngày sinh", "Giới tính", "Cấp độ hiện tại", "Năm đạt cấp HT hiện tại", "Số điện thoại", "Email"] },
   { title: "Đơn vị", columns: ["Giáo xứ / giáo họ / giáo điểm", "Giáo hạt"] },
   {
     title: "Đăng ký tham dự",

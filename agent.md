@@ -634,5 +634,9 @@ BE tương ứng: `BE/project.md` mục "Training Course Registration Control an
 ## feat/bo-sung-thong-tin-xuat-excel-khoa
 - Hộp thoại xuất Excel ở mọi tab có xuất trong chi tiết khóa (đăng ký, duyệt đăng ký, danh sách tham dự, chia đội, chấm điểm, duyệt chứng nhận) đưa Giới tính, Ngày sinh, Năm đạt cấp HT hiện tại vào nhóm "Huynh trưởng" và tick sẵn khi mở. Xuất theo mẫu đăng ký không dùng danh sách cột nên không thay đổi.
 
+## feature/training-excel-export-fields
+- Trong chi tiết khóa, nhóm "Điểm và kết quả" chỉ xuất hiện trong hộp chọn cột khi tài khoản thuộc đúng đơn vị sở hữu khóa (`viewerOwnsCourse`). Các cột còn lại được gửi tường minh để thao tác "Chọn tất cả" không vô tình yêu cầu cột điểm bị ẩn.
+- Hộp chọn và file xuất danh sách khóa sắp trường huynh trưởng theo thứ tự: tên thánh, họ tên, ngày sinh, giới tính, cấp độ hiện tại, năm đạt cấp hiện tại, giáo xứ, giáo hạt, số điện thoại, email; các trường khác nối sau.
+
 ## fix/tim-kiem-quyen-cua-toi
 - Màn "Quyền của tôi" không giữ dữ liệu của lần tìm kiếm trước trong khi đang tải truy vấn có từ khóa mới. Nhờ vậy kết quả đang hiện luôn khớp với từ khóa đã gửi; giao diện hiển thị trạng thái tải thay vì các quyền cũ gây hiểu nhầm.

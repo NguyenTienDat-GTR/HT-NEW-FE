@@ -425,6 +425,7 @@ export function CourseDetailPage({ id, route }: { id: string; route: RouteConfig
                 canScoreCourse: canActOnCourse(user, course, "score"),
                 canRegisterCourse: canRegisterCourse(user, course),
                 coursePast: course?.pastCourse === true,
+                viewerOwnsCourse: course?.viewerOwnsCourse === true,
                 courseName: course && typeof course.courseName === "string" ? course.courseName : undefined,
               }}
             >
