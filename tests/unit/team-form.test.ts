@@ -26,12 +26,11 @@ describe("team-form", () => {
     expect(validateForm({ ...form, teamCount: "4", teamSize: "20" }, overview)).toMatch(/chưa đủ chứa/);
     expect(validateForm({ ...form, teamCount: "0", teamSize: "20" }, overview)).toMatch(/số đội/i);
     expect(validateForm({ ...form, teamCount: "2", teamSize: "50", namingMode: "CUSTOM", customNames: ["A", "a"] }, overview)).toMatch(/trùng/);
-    expect(validateForm({ ...form, teamCount: "2", teamSize: "50", assignmentMode: "UNIT_LIMIT", maxUnits: "7" }, overview)).toMatch(/giáo hạt đang hoạt động/);
-    expect(validateForm({ ...form, teamCount: "2", teamSize: "50", assignmentMode: "UNIT_LIMIT", maxUnits: "3" }, overview)).toBeNull();
+    expect(validateForm({ ...form, teamCount: "2", teamSize: "50", assignmentMode: "PARISH_DIVERSITY" }, overview)).toBeNull();
   });
 
   it("dựng body gửi BE", () => {
-    const form = { ...initialFormState(overview), teamCount: "2", teamSize: "50", namingMode: "CUSTOM" as const, customNames: [" A  B ", "C"], assignmentMode: "UNIT_LIMIT" as const, maxUnits: "2" };
-    expect(buildBody(form)).toEqual({ teamCount: 2, teamSize: 50, namingMode: "CUSTOM", teamNames: ["A B", "C"], assignmentMode: "UNIT_LIMIT", maxUnitsPerTeam: 2 });
+    const form = { ...initialFormState(overview), teamCount: "2", teamSize: "50", namingMode: "CUSTOM" as const, customNames: [" A  B ", "C"], assignmentMode: "PARISH_DIVERSITY" as const };
+    expect(buildBody(form)).toEqual({ teamCount: 2, teamSize: 50, namingMode: "CUSTOM", teamNames: ["A B", "C"], assignmentMode: "PARISH_DIVERSITY" });
   });
 });

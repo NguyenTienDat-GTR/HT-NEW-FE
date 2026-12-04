@@ -21,7 +21,7 @@ export type TeamOverview = {
 };
 
 export type TeamNamingMode = "SEQUENTIAL" | "CUSTOM";
-export type TeamAssignmentMode = "RANDOM" | "UNIT_LIMIT";
+export type TeamAssignmentMode = "RANDOM" | "PARISH_DIVERSITY";
 
 export type TeamDivideBody = {
   teamCount: number;

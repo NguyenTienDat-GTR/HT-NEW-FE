@@ -7,9 +7,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { HelpTip } from "@/components/ui/help-tip";
 import { apiMutation } from "@/lib/api/client";
 import { buildBody, initialFormState, parsePositiveInt, sequentialNames, teamCountFor, teamSizeFor, validateForm, type TeamFormState } from "../team-form";
-import { unitLabel, type TeamOverview } from "../types";
+import type { TeamOverview } from "../types";
 import { invalidateDataQueries } from "@/lib/api/query-keys";
 
 // Cấu hình chia đội: nhập số đội hoặc số hồ sơ mỗi đội (một ô đổi thì ô kia tự tính), cách đặt tên đội và cách chia hồ sơ vào đội.
@@ -19,7 +20,6 @@ export function TeamDivideDialog({ courseCode, overview }: { courseCode: string;
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<TeamFormState>(() => initialFormState(overview));
   const total = overview.totalParticipants;
-  const unit = unitLabel(overview.unitType);
   const teamCount = parsePositiveInt(form.teamCount);
   const error = validateForm(form, overview);
 
@@ -122,15 +122,12 @@ export function TeamDivideDialog({ courseCode, overview }: { courseCode: string;
             <fieldset className="space-y-2">
               <legend className="text-[13px] font-semibold text-foreground">Cách chia hồ sơ vào đội</legend>
               <Radio checked={form.assignmentMode === "RANDOM"} label="Chia ngẫu nhiên" onChange={() => update({ assignmentMode: "RANDOM" })} />
-              <Radio checked={form.assignmentMode === "UNIT_LIMIT"} label={`Mỗi đội có tối đa N ${unit} (hồ sơ cùng ${unit} được xếp gần nhau)`} onChange={() => update({ assignmentMode: "UNIT_LIMIT" })} />
-              {form.assignmentMode === "UNIT_LIMIT" ? (
-                <div className="flex flex-wrap items-center gap-3 pl-6">
-                  <Input aria-label={`Số ${unit} tối đa mỗi đội`} className="w-28" inputMode="numeric" max={overview.activeUnitCount} min={1} onChange={(event) => update({ maxUnits: event.target.value })} type="number" value={form.maxUnits} />
-                  <span className="text-xs text-muted">
-                    {unit} tối đa trong một đội (hiện có {overview.activeUnitCount} {unit} đang hoạt động)
-                  </span>
-                </div>
-              ) : null}
+              <div className="flex items-center gap-1">
+                <Radio checked={form.assignmentMode === "PARISH_DIVERSITY"} label="Không trùng giáo xứ" onChange={() => update({ assignmentMode: "PARISH_DIVERSITY" })} />
+                <HelpTip label="Hướng dẫn không trùng giáo xứ">
+                  Ưu tiên mỗi giáo xứ chỉ có một hồ sơ trong cùng đội. Nếu số đội không đủ, hệ thống vẫn chia hết hồ sơ và giảm số lần trùng giáo xứ nhiều nhất có thể.
+                </HelpTip>
+              </div>
             </fieldset>
 
             {error ? (
