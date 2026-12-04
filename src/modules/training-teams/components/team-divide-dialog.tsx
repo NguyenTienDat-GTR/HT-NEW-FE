@@ -125,7 +125,7 @@ export function TeamDivideDialog({ courseCode, overview }: { courseCode: string;
               <div className="flex items-center gap-1">
                 <Radio checked={form.assignmentMode === "PARISH_DIVERSITY"} label="Không trùng giáo xứ" onChange={() => update({ assignmentMode: "PARISH_DIVERSITY" })} />
                 <HelpTip label="Hướng dẫn không trùng giáo xứ">
-                  Ưu tiên mỗi giáo xứ chỉ có một hồ sơ trong cùng đội. Nếu số đội không đủ, hệ thống vẫn chia hết hồ sơ và giảm số lần trùng giáo xứ nhiều nhất có thể.
+                  Ưu tiên các hồ sơ trong cùng đội thuộc giáo hạt khác nhau. Khi buộc phải trùng giáo hạt, hệ thống ưu tiên giáo xứ khác nhau; nếu vẫn không đủ, sẽ giảm số lần trùng nhiều nhất có thể.
                 </HelpTip>
               </div>
             </fieldset>
