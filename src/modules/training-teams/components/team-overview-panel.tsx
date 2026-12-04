@@ -20,7 +20,7 @@ export function TeamOverviewPanel({ overview }: { overview: TeamOverview }) {
         <details className="mt-3">
           <summary className="cursor-pointer text-[13px] font-semibold text-primary">Chi tiết từng đội</summary>
           <div className="mt-2 overflow-x-auto">
-            <table className="w-full min-w-[420px] text-left text-[13px]">
+            <table className="w-full min-w-[520px] text-left text-[13px]">
               <thead className="text-xs uppercase text-text-secondary">
                 <tr>
                   <th className="py-1.5 pr-4 font-semibold">Đội</th>
@@ -28,6 +28,7 @@ export function TeamOverviewPanel({ overview }: { overview: TeamOverview }) {
                   <th className="py-1.5 pr-4 font-semibold">Nam</th>
                   <th className="py-1.5 pr-4 font-semibold">Nữ</th>
                   <th className="py-1.5 font-semibold">Số {unit}</th>
+                  <th className="py-1.5 font-semibold">Số giáo xứ</th>
                 </tr>
               </thead>
               <tbody>
@@ -37,7 +38,8 @@ export function TeamOverviewPanel({ overview }: { overview: TeamOverview }) {
                     <td className="py-1.5 pr-4">{team.total}</td>
                     <td className="py-1.5 pr-4">{team.male}</td>
                     <td className="py-1.5 pr-4">{team.female}</td>
-                    <td className="py-1.5">{team.units}</td>
+                    <td className="py-1.5 pr-4">{team.units}</td>
+                    <td className="py-1.5">{team.parishes}</td>
                   </tr>
                 ))}
               </tbody>
