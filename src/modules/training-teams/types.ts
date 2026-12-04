@@ -6,6 +6,7 @@ export type TeamSummary = {
   female: number;
   other: number;
   units: number;
+  parishes: number;
 };
 
 export type TeamOverview = {
@@ -21,7 +22,7 @@ export type TeamOverview = {
 };
 
 export type TeamNamingMode = "SEQUENTIAL" | "CUSTOM";
-export type TeamAssignmentMode = "RANDOM" | "UNIT_LIMIT";
+export type TeamAssignmentMode = "RANDOM" | "PARISH_DIVERSITY";
 
 export type TeamDivideBody = {
   teamCount: number;

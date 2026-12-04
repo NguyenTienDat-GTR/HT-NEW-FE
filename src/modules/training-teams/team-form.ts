@@ -1,5 +1,4 @@
 import type { TeamAssignmentMode, TeamDivideBody, TeamNamingMode, TeamOverview } from "./types";
-import { unitLabel } from "./types";
 
 export const MAX_TEAMS = 500;
 
@@ -9,7 +8,6 @@ export type TeamFormState = {
   namingMode: TeamNamingMode;
   customNames: string[];
   assignmentMode: TeamAssignmentMode;
-  maxUnits: string;
 };
 
 export function parsePositiveInt(value: string) {
@@ -35,7 +33,6 @@ export function initialFormState(overview: TeamOverview): TeamFormState {
     namingMode: "SEQUENTIAL",
     customNames: [],
     assignmentMode: "RANDOM",
-    maxUnits: "",
   };
 }
 
@@ -60,12 +57,6 @@ export function validateForm(form: TeamFormState, overview: TeamOverview): strin
     if (names.some((name) => name.length > 150)) return "Tên đội tối đa 150 ký tự";
     if (new Set(names.map((name) => name.toLowerCase())).size !== names.length) return "Tên đội không được trùng nhau";
   }
-  if (form.assignmentMode === "UNIT_LIMIT") {
-    const label = unitLabel(overview.unitType);
-    const maxUnits = parsePositiveInt(form.maxUnits);
-    if (maxUnits === null) return `Nhập số ${label} tối đa trong cùng một đội`;
-    if (maxUnits > overview.activeUnitCount) return `Số ${label} tối đa không được lớn hơn số ${label} đang hoạt động (${overview.activeUnitCount})`;
-  }
   return null;
 }
 
@@ -77,6 +68,5 @@ export function buildBody(form: TeamFormState): TeamDivideBody {
     namingMode: form.namingMode,
     teamNames: form.namingMode === "CUSTOM" ? form.customNames.slice(0, teamCount).map((name) => name.trim().replace(/\s+/g, " ")) : undefined,
     assignmentMode: form.assignmentMode,
-    maxUnitsPerTeam: form.assignmentMode === "UNIT_LIMIT" ? Number(form.maxUnits) : undefined,
   };
 }
