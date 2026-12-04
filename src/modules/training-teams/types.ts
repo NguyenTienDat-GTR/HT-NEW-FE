@@ -6,6 +6,7 @@ export type TeamSummary = {
   female: number;
   other: number;
   units: number;
+  parishes: number;
 };
 
 export type TeamOverview = {
